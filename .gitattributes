@@ -1,0 +1,3 @@
+# Generated MySQL data snapshot: keep the bytes exactly as dumped
+# (UTF-8 demonstration data; no end-of-line conversion, no diff noise).
+database/seed/01_demo_data_snapshot.sql -text
