@@ -1,0 +1,161 @@
+/* Financial surfaces: invoice entry and receivable reporting. Reuses the existing tokens
+   and panel language - no new visual direction. */
+
+.finance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: var(--space-3);
+}
+
+.finance-grid--panel {
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.finance-metric {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.finance-metric-label {
+  margin: 0;
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.finance-metric-value {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-metric-note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.finance-metric--positive {
+  border-color: var(--positive-line);
+  background: var(--positive-tint);
+}
+
+.finance-metric--warning {
+  border-color: var(--warning-line);
+  background: var(--warning-tint);
+}
+
+.finance-metric--critical {
+  border-color: var(--critical-line);
+  background: var(--critical-tint);
+}
+
+.finance-margin {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.finance-margin--positive {
+  color: var(--positive);
+}
+
+.finance-margin--critical {
+  color: var(--critical);
+}
+
+.finance-over-allocated {
+  color: var(--critical);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.field-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.field-inline .input {
+  min-width: 148px;
+}
+
+.invoice-items-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.field-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.invoice-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.invoice-item-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.2fr) minmax(180px, 1.8fr) 118px 76px 110px 96px 32px;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.invoice-item-row--allocation {
+  grid-template-columns: minmax(120px, 1fr) 140px 160px 120px;
+}
+
+.invoice-item-total {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.row-actions {
+  display: inline-flex;
+  gap: var(--space-3);
+  justify-content: flex-end;
+}
+
+.page-action-group {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+@media (max-width: 1180px) {
+  .invoice-item-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .invoice-item-row--allocation {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .invoice-item-total {
+    text-align: left;
+  }
+}
