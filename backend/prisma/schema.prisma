@@ -1,0 +1,374 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model assignments {
+  assignment_id      Int              @id @default(autoincrement()) @db.UnsignedInt
+  campaign_branch_id Int              @db.UnsignedInt
+  shopper_id         Int              @db.UnsignedInt
+  assigned_date      DateTime         @db.Date
+  deadline           DateTime         @db.Date
+  fee_amount         Decimal          @db.Decimal(12, 2)
+  status             String           @default("assigned") @db.VarChar(20)
+  campaignbranches   campaignbranches @relation(fields: [campaign_branch_id], references: [campaign_branch_id], onUpdate: Restrict, map: "fk_assignments_campaign_branch")
+  shoppers           shoppers         @relation(fields: [shopper_id], references: [shopper_id], onUpdate: Restrict, map: "fk_assignments_shopper")
+  payments           payments[]
+  visits             visits[]
+
+  @@unique([campaign_branch_id, shopper_id], map: "uq_assignments_campaign_branch_shopper")
+  @@index([shopper_id], map: "fk_assignments_shopper")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model branches {
+  branch_id        Int                @id @default(autoincrement()) @db.UnsignedInt
+  brand_id         Int                @db.UnsignedInt
+  branch_name      String             @db.VarChar(150)
+  city             String             @db.VarChar(100)
+  address          String             @db.VarChar(255)
+  status           String             @default("active") @db.VarChar(20)
+  brands           brands             @relation(fields: [brand_id], references: [brand_id], onUpdate: Restrict, map: "fk_branches_brand")
+  campaignbranches campaignbranches[]
+
+  @@index([brand_id], map: "fk_branches_brand")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model brands {
+  brand_id      Int         @id @default(autoincrement()) @db.UnsignedInt
+  brand_name    String      @db.VarChar(150)
+  industry_type String?     @db.VarChar(100)
+  contact_name  String?     @db.VarChar(150)
+  contact_email String?     @db.VarChar(254)
+  contact_phone String?     @db.VarChar(30)
+  status        String      @default("active") @db.VarChar(20)
+  branches      branches[]
+  campaigns     campaigns[]
+  clientinvoices clientinvoices[]
+  clientpayments clientpayments[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model campaignbranches {
+  campaign_branch_id   Int           @id @default(autoincrement()) @db.UnsignedInt
+  campaign_id          Int           @db.UnsignedInt
+  branch_id            Int           @db.UnsignedInt
+  planned_visit_count  Int           @db.UnsignedInt
+  scheduled_start_date DateTime?     @db.Date
+  scheduled_end_date   DateTime?     @db.Date
+  assignments          assignments[]
+  branches             branches      @relation(fields: [branch_id], references: [branch_id], onUpdate: Restrict, map: "fk_campaignbranches_branch")
+  campaigns            campaigns     @relation(fields: [campaign_id], references: [campaign_id], onUpdate: Restrict, map: "fk_campaignbranches_campaign")
+
+  @@unique([campaign_id, branch_id], map: "uq_campaignbranches_campaign_branch")
+  @@index([branch_id], map: "fk_campaignbranches_branch")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model campaigncriteria {
+  campaign_criterion_id Int                @id @default(autoincrement()) @db.UnsignedInt
+  campaign_id           Int                @db.UnsignedInt
+  criterion_id          Int                @db.UnsignedInt
+  weight                Decimal            @db.Decimal(5, 2)
+  is_required           Boolean
+  display_order         Int                @default(0) @db.UnsignedSmallInt
+  campaigns             campaigns          @relation(fields: [campaign_id], references: [campaign_id], onUpdate: Restrict, map: "fk_campaigncriteria_campaign")
+  evaluationcriteria    evaluationcriteria @relation(fields: [criterion_id], references: [criterion_id], onUpdate: Restrict, map: "fk_campaigncriteria_criterion")
+  visitresponses        visitresponses[]
+
+  @@unique([campaign_id, criterion_id], map: "uq_campaigncriteria_campaign_criterion")
+  @@index([criterion_id], map: "fk_campaigncriteria_criterion")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model campaigns {
+  campaign_id      Int                @id @default(autoincrement()) @db.UnsignedInt
+  brand_id         Int                @db.UnsignedInt
+  campaign_name    String             @db.VarChar(150)
+  description      String?            @db.Text
+  start_date       DateTime           @db.Date
+  end_date         DateTime           @db.Date
+  status           String             @default("draft") @db.VarChar(20)
+  campaignbranches campaignbranches[]
+  campaigncriteria campaigncriteria[]
+  clientinvoiceitems clientinvoiceitems[]
+  brands           brands             @relation(fields: [brand_id], references: [brand_id], onUpdate: Restrict, map: "fk_campaigns_brand")
+
+  @@index([brand_id], map: "fk_campaigns_brand")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model employees {
+  employee_id       Int                @id @default(autoincrement()) @db.UnsignedInt
+  full_name         String             @db.VarChar(150)
+  email             String             @unique(map: "uq_employees_email") @db.VarChar(254)
+  phone             String?            @db.VarChar(30)
+  role              String             @db.VarChar(20)
+  status            String             @default("active") @db.VarChar(20)
+  employee_accounts employee_accounts?
+  reportreviews     reportreviews[]
+  clientinvoices    clientinvoices[]
+  clientpayments    clientpayments[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model evaluationcriteria {
+  criterion_id     Int                @id @default(autoincrement()) @db.UnsignedInt
+  criterion_name   String             @db.VarChar(150)
+  description      String?            @db.Text
+  response_type    String             @db.VarChar(20)
+  max_score        Decimal?           @db.Decimal(6, 2)
+  status           String             @default("active") @db.VarChar(20)
+  campaigncriteria campaigncriteria[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model payments {
+  payment_id            Int         @id @default(autoincrement()) @db.UnsignedInt
+  assignment_id         Int         @db.UnsignedInt
+  amount                Decimal     @db.Decimal(12, 2)
+  payment_date          DateTime?   @db.DateTime(0)
+  payment_method        String?     @db.VarChar(30)
+  payment_status        String      @default("pending") @db.VarChar(20)
+  transaction_reference String?     @db.VarChar(100)
+  assignments           assignments @relation(fields: [assignment_id], references: [assignment_id], onUpdate: Restrict, map: "fk_payments_assignment")
+
+  @@index([assignment_id], map: "fk_payments_assignment")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model reportreviews {
+  review_id    Int       @id @default(autoincrement()) @db.UnsignedInt
+  visit_id     Int       @db.UnsignedInt
+  reviewer_id  Int       @db.UnsignedInt
+  reviewed_at  DateTime  @default(now()) @db.DateTime(0)
+  decision     String    @db.VarChar(30)
+  feedback     String?   @db.Text
+  review_round Int       @db.UnsignedInt
+  employees    employees @relation(fields: [reviewer_id], references: [employee_id], onUpdate: Restrict, map: "fk_reportreviews_reviewer")
+  visits       visits    @relation(fields: [visit_id], references: [visit_id], onUpdate: Restrict, map: "fk_reportreviews_visit")
+
+  @@unique([visit_id, review_round], map: "uq_reportreviews_visit_round")
+  @@index([reviewer_id], map: "fk_reportreviews_reviewer")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model shoppers {
+  shopper_id  Int           @id @default(autoincrement()) @db.UnsignedInt
+  full_name   String        @db.VarChar(150)
+  phone       String        @db.VarChar(30)
+  email       String?       @unique(map: "uq_shoppers_email") @db.VarChar(254)
+  city        String        @db.VarChar(100)
+  status      String        @default("active") @db.VarChar(20)
+  join_date   DateTime      @db.Date
+  assignments assignments[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model visitresponses {
+  response_id           Int              @id @default(autoincrement()) @db.UnsignedInt
+  visit_id              Int              @db.UnsignedInt
+  campaign_criterion_id Int              @db.UnsignedInt
+  score                 Decimal?         @db.Decimal(6, 2)
+  answer_value          String?          @db.Text
+  comments              String?          @db.Text
+  campaigncriteria      campaigncriteria @relation(fields: [campaign_criterion_id], references: [campaign_criterion_id], onUpdate: Restrict, map: "fk_visitresponses_campaign_criterion")
+  visits                visits           @relation(fields: [visit_id], references: [visit_id], onUpdate: Restrict, map: "fk_visitresponses_visit")
+
+  @@unique([visit_id, campaign_criterion_id], map: "uq_visitresponses_visit_criterion")
+  @@index([campaign_criterion_id], map: "fk_visitresponses_campaign_criterion")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model visits {
+  visit_id       Int              @id @default(autoincrement()) @db.UnsignedInt
+  assignment_id  Int              @db.UnsignedInt
+  visit_number   Int              @db.UnsignedInt
+  visit_date     DateTime         @db.Date
+  submitted_at   DateTime?        @db.DateTime(0)
+  general_notes  String?          @db.Text
+  reportreviews  reportreviews[]
+  visitresponses visitresponses[]
+  assignments    assignments      @relation(fields: [assignment_id], references: [assignment_id], onUpdate: Restrict, map: "fk_visits_assignment")
+
+  @@unique([assignment_id, visit_number], map: "uq_visits_assignment_visit_number")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model audit_logs {
+  audit_id          BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  actor_account_id  Int?               @db.UnsignedInt
+  actor_role        String?            @db.VarChar(20)
+  action            String             @db.VarChar(60)
+  resource          String             @db.VarChar(60)
+  resource_id       String?            @db.VarChar(64)
+  outcome           String             @db.VarChar(20)
+  is_emergency      Boolean            @default(false)
+  reason            String?            @db.VarChar(500)
+  ip_address        String?            @db.VarChar(45)
+  user_agent        String?            @db.VarChar(255)
+  created_at        DateTime           @default(now()) @db.DateTime(0)
+  employee_accounts employee_accounts? @relation(fields: [actor_account_id], references: [account_id], onDelete: Restrict, onUpdate: Restrict, map: "fk_audit_logs_actor")
+
+  @@index([action, created_at], map: "idx_audit_logs_action")
+  @@index([actor_account_id, created_at], map: "idx_audit_logs_actor")
+  @@index([resource, resource_id], map: "idx_audit_logs_resource")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model employee_accounts {
+  account_id                                                                           Int                     @id @default(autoincrement()) @db.UnsignedInt
+  employee_id                                                                          Int                     @unique(map: "uq_employee_accounts_employee") @db.UnsignedInt
+  password_hash                                                                        String?                 @db.VarChar(255)
+  status                                                                               String                  @default("invited") @db.VarChar(20)
+  failed_login_count                                                                   Int                     @default(0) @db.UnsignedSmallInt
+  locked_until                                                                         DateTime?               @db.DateTime(0)
+  last_login_at                                                                        DateTime?               @db.DateTime(0)
+  password_updated_at                                                                  DateTime?               @db.DateTime(0)
+  created_at                                                                           DateTime                @default(now()) @db.DateTime(0)
+  updated_at                                                                           DateTime                @default(now()) @db.DateTime(0)
+  audit_logs                                                                           audit_logs[]
+  employees                                                                            employees               @relation(fields: [employee_id], references: [employee_id], onUpdate: Restrict, map: "fk_employee_accounts_employee")
+  password_reset_tokens_password_reset_tokens_account_idToemployee_accounts            password_reset_tokens[] @relation("password_reset_tokens_account_idToemployee_accounts")
+  password_reset_tokens_password_reset_tokens_created_by_account_idToemployee_accounts password_reset_tokens[] @relation("password_reset_tokens_created_by_account_idToemployee_accounts")
+  sessions                                                                             sessions[]
+
+  @@index([status], map: "idx_employee_accounts_status")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model password_reset_tokens {
+  token_id                                                                         BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  account_id                                                                       Int                @db.UnsignedInt
+  purpose                                                                          String             @db.VarChar(20)
+  token_hash                                                                       String             @unique(map: "uq_password_reset_tokens_hash") @db.Char(64)
+  expires_at                                                                       DateTime           @db.DateTime(0)
+  used_at                                                                          DateTime?          @db.DateTime(0)
+  created_by_account_id                                                            Int?               @db.UnsignedInt
+  created_at                                                                       DateTime           @default(now()) @db.DateTime(0)
+  employee_accounts_password_reset_tokens_account_idToemployee_accounts            employee_accounts  @relation("password_reset_tokens_account_idToemployee_accounts", fields: [account_id], references: [account_id], onUpdate: Restrict, map: "fk_password_reset_tokens_account")
+  employee_accounts_password_reset_tokens_created_by_account_idToemployee_accounts employee_accounts? @relation("password_reset_tokens_created_by_account_idToemployee_accounts", fields: [created_by_account_id], references: [account_id], onDelete: Restrict, onUpdate: Restrict, map: "fk_password_reset_tokens_created_by")
+
+  @@index([created_by_account_id], map: "fk_password_reset_tokens_created_by")
+  @@index([account_id, used_at], map: "idx_password_reset_tokens_account")
+}
+
+model sessions {
+  session_id        BigInt            @id @default(autoincrement()) @db.UnsignedBigInt
+  account_id        Int               @db.UnsignedInt
+  token_hash        String            @unique(map: "uq_sessions_token_hash") @db.Char(64)
+  csrf_token_hash   String            @db.Char(64)
+  created_at        DateTime          @default(now()) @db.DateTime(0)
+  last_used_at      DateTime          @default(now()) @db.DateTime(0)
+  expires_at        DateTime          @db.DateTime(0)
+  revoked_at        DateTime?         @db.DateTime(0)
+  ip_address        String?           @db.VarChar(45)
+  user_agent        String?           @db.VarChar(255)
+  employee_accounts employee_accounts @relation(fields: [account_id], references: [account_id], onUpdate: Restrict, map: "fk_sessions_account")
+
+  @@index([account_id, revoked_at], map: "idx_sessions_account")
+  @@index([expires_at], map: "idx_sessions_expires")
+}
+
+/// Accounts receivable: an invoice the agency issued to a client brand.
+/// status stores the document lifecycle only (draft/issued/void); partially paid, paid
+/// and overdue are derived in the financial views: database/schema/00_master_install.sql section 4.
+model clientinvoices {
+  invoice_id               Int                        @id @default(autoincrement()) @db.UnsignedInt
+  brand_id                 Int                        @db.UnsignedInt
+  invoice_number           String                     @unique(map: "uq_client_invoices_number") @db.VarChar(30)
+  issue_date               DateTime?                  @db.Date
+  due_date                 DateTime?                  @db.Date
+  status                   String                     @default("draft") @db.VarChar(20)
+  currency_code            String                     @default("EGP") @db.Char(3)
+  notes                    String?                    @db.VarChar(500)
+  created_by               Int                        @db.UnsignedInt
+  created_at               DateTime                   @default(now()) @db.DateTime(0)
+  updated_at               DateTime                   @default(now()) @db.DateTime(0)
+  clientinvoiceitems       clientinvoiceitems[]
+  brands                   brands                     @relation(fields: [brand_id], references: [brand_id], onUpdate: Restrict, map: "fk_client_invoices_brand")
+  employees                employees                  @relation(fields: [created_by], references: [employee_id], onUpdate: Restrict, map: "fk_client_invoices_created_by")
+  clientpaymentallocations clientpaymentallocations[]
+
+  @@unique([invoice_id, brand_id], map: "uq_client_invoices_id_brand")
+  @@index([created_by], map: "fk_client_invoices_created_by")
+  @@index([brand_id, status], map: "idx_client_invoices_brand_status")
+  @@index([due_date, status], map: "idx_client_invoices_due")
+}
+
+/// One billed service on an invoice. campaign_id is optional: general services are
+/// invoiced without a campaign. The values are historical billing data.
+model clientinvoiceitems {
+  invoice_item_id Int            @id @default(autoincrement()) @db.UnsignedInt
+  invoice_id      Int            @db.UnsignedInt
+  campaign_id     Int?           @db.UnsignedInt
+  description     String         @db.VarChar(255)
+  pricing_type    String         @db.VarChar(20)
+  quantity        Decimal        @default(1.00) @db.Decimal(10, 2)
+  unit_price      Decimal        @db.Decimal(12, 2)
+  line_total      Decimal        @db.Decimal(12, 2)
+  created_at      DateTime       @default(now()) @db.DateTime(0)
+  campaigns       campaigns?     @relation(fields: [campaign_id], references: [campaign_id], onDelete: Restrict, onUpdate: Restrict, map: "fk_client_invoice_items_campaign")
+  clientinvoices  clientinvoices @relation(fields: [invoice_id], references: [invoice_id], onUpdate: Restrict, map: "fk_client_invoice_items_invoice")
+
+  @@index([campaign_id], map: "idx_client_invoice_items_campaign")
+  @@index([invoice_id], map: "idx_client_invoice_items_invoice")
+}
+
+/// Money actually received from a client brand. recording and allocating are separate
+/// steps, so an unallocated receipt stays visible to finance.
+model clientpayments {
+  client_payment_id        Int                        @id @default(autoincrement()) @db.UnsignedInt
+  brand_id                 Int                        @db.UnsignedInt
+  payment_date             DateTime                   @db.Date
+  amount                   Decimal                    @db.Decimal(12, 2)
+  payment_method           String                     @db.VarChar(30)
+  transaction_reference    String?                    @unique(map: "uq_client_payments_reference") @db.VarChar(100)
+  notes                    String?                    @db.VarChar(500)
+  recorded_by              Int                        @db.UnsignedInt
+  created_at               DateTime                   @default(now()) @db.DateTime(0)
+  clientpaymentallocations clientpaymentallocations[]
+  brands                   brands                     @relation(fields: [brand_id], references: [brand_id], onUpdate: Restrict, map: "fk_client_payments_brand")
+  employees                employees                  @relation(fields: [recorded_by], references: [employee_id], onUpdate: Restrict, map: "fk_client_payments_recorded_by")
+
+  @@unique([client_payment_id, brand_id], map: "uq_client_payments_id_brand")
+  @@index([recorded_by], map: "fk_client_payments_recorded_by")
+  @@index([brand_id, payment_date], map: "idx_client_payments_brand_date")
+}
+
+/// How much of a received payment settles each invoice. The composite foreign keys make
+/// a cross-brand allocation impossible at the database level.
+model clientpaymentallocations {
+  allocation_id     Int            @id @default(autoincrement()) @db.UnsignedInt
+  client_payment_id Int            @db.UnsignedInt
+  invoice_id        Int            @db.UnsignedInt
+  brand_id          Int            @db.UnsignedInt
+  allocated_amount  Decimal        @db.Decimal(12, 2)
+  created_at        DateTime       @default(now()) @db.DateTime(0)
+  clientinvoices    clientinvoices @relation(fields: [invoice_id, brand_id], references: [invoice_id, brand_id], onUpdate: Restrict, map: "fk_client_payment_allocations_invoice")
+  clientpayments    clientpayments @relation(fields: [client_payment_id, brand_id], references: [client_payment_id, brand_id], onUpdate: Restrict, map: "fk_client_payment_allocations_payment")
+
+  @@unique([client_payment_id, invoice_id], map: "uq_client_payment_allocations_pair")
+  @@index([invoice_id, brand_id], map: "fk_client_payment_allocations_invoice")
+  @@index([client_payment_id, brand_id], map: "fk_client_payment_allocations_payment")
+  @@index([invoice_id], map: "idx_client_payment_allocations_invoice")
+}

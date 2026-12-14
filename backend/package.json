@@ -1,0 +1,32 @@
+{
+  "name": "mystery-shopper-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Express API for the Mystery Shopper Management System",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "prisma:pull": "prisma db pull",
+    "prisma:generate": "prisma generate",
+    "seed": "node prisma/seed.js",
+    "auth:bootstrap": "node scripts/bootstrap-admin.js",
+    "auth:reset-link": "node scripts/issue-reset.js",
+    "auth:set-status": "node scripts/set-account-status.js"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.0.0",
+    "argon2": "^0.44.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9",
+    "prisma": "^6.0.0"
+  }
+}
